@@ -1,0 +1,198 @@
+/* ============================================================
+   SPESIAL UNTUKMU — shared stylesheet
+   Palette:
+     --bg        #170f1c  deep aubergine night
+     --panel     #241a2b  panel / card surface
+     --panel-2   #2f2135  raised card surface
+     --rose      #e8949f  soft rose accent
+     --gold      #d8a86b  warm gold accent
+     --cream     #f6ece7  primary text on dark
+     --heart     #ff4d6d  heart / CTA red
+     --ink       #40323f  text on light surfaces
+   Type:
+     Display : 'Playfair Display' (headlines, romantic serif)
+     Body    : 'Quicksand'        (soft rounded sans, warm & playful)
+     Utility : 'DM Mono'          (chapter numbers, tiny labels)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Quicksand:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+    --bg: #170f1c;
+    --panel: #241a2b;
+    --panel-2: #2f2135;
+    --rose: #e8949f;
+    --gold: #d8a86b;
+    --cream: #f6ece7;
+    --heart: #ff4d6d;
+    --ink: #40323f;
+    --shadow: 0 20px 50px rgba(0,0,0,0.45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Quicksand', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+a { color: inherit; }
+
+::selection { background: var(--heart); color: var(--cream); }
+
+:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+/* ---------- ambient starfield (signature element) ---------- */
+#stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--cream);
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.6); }
+}
+
+/* ---------- journey nav — "benang cinta" thread across chapters ---------- */
+.journey-nav {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px 20px 8px;
+    max-width: 480px;
+    margin: 0 auto;
+}
+.journey-nav .node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--cream);
+    opacity: 0.45;
+    transition: opacity 0.3s ease;
+}
+.journey-nav .node.active,
+.journey-nav a.node:hover { opacity: 1; }
+.journey-nav .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--panel-2);
+    border: 1px solid var(--gold);
+}
+.journey-nav .node.active .dot {
+    background: var(--heart);
+    box-shadow: 0 0 12px var(--heart);
+}
+.journey-nav .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.journey-nav .thread {
+    width: 44px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent 80%);
+    opacity: 0.6;
+}
+
+/* ---------- generic layout helpers ---------- */
+.wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+}
+
+.eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 32px;
+    border-radius: 999px;
+    background: linear-gradient(120deg, var(--heart), #ff7a8f);
+    color: #fff;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 10px 25px rgba(255, 77, 109, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(255, 77, 109, 0.45); }
+.btn:active { transform: translateY(0); }
+.btn.ghost {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    box-shadow: none;
+}
+
+/* ---------- balloons (kept from original, reused as ambient reward) ---------- */
+.balloon {
+    position: fixed;
+    bottom: -100px;
+    font-size: 28px;
+    animation: floatUp 6s linear infinite;
+    z-index: 5;
+    pointer-events: none;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0) translateX(0); opacity: 1; }
+    100% { transform: translateY(-105vh) translateX(40px); opacity: 0; }
+}
+
+footer.site {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 30px 20px 50px;
+    color: var(--rose);
+    font-size: 13px;
+    opacity: 0.7;
+}

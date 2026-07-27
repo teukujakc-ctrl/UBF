@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bab 3 · Bioskop Mini — Spesial Untukmu</title>
+<link rel="stylesheet" href="style.css">
+<style>
+    header.hero {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        padding: 30px 20px 34px;
+    }
+    header.hero h1 { font-size: clamp(28px, 5vw, 42px); }
+    header.hero p { color: var(--rose); margin-top: 8px; font-size: 15px; }
+
+    .cinema-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 20px 20px;
+    }
+
+    .cinema-zone {
+        background: #000;
+        border-radius: 18px;
+        padding: 14px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(216,168,107,0.25);
+        position: relative;
+    }
+    .curtain-glow {
+        position: absolute;
+        inset: -40px -40px auto -40px;
+        height: 120px;
+        background: radial-gradient(ellipse at center, rgba(255,77,109,0.25), transparent 70%);
+        z-index: -1;
+        filter: blur(10px);
+    }
+    .cinema-zone video {
+        width: 100%;
+        display: block;
+        border-radius: 10px;
+        background: #000;
+        max-height: 70vh;
+    }
+
+    .now-playing {
+        text-align: center;
+        margin: 18px 0 4px;
+        font-family: 'Playfair Display', serif;
+        font-size: 20px;
+        color: var(--cream);
+    }
+    .now-playing .desc {
+        font-family: 'Quicksand', sans-serif;
+        font-size: 14px;
+        color: var(--rose);
+        margin-top: 4px;
+    }
+
+    /* playlist filmstrip */
+    .filmstrip {
+        position: relative;
+        z-index: 1;
+        max-width: 900px;
+        margin: 30px auto 0;
+        padding: 0 20px;
+    }
+    .filmstrip h2 {
+        font-size: 15px;
+        font-family: 'DM Mono', monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 14px;
+        text-align: center;
+    }
+    .filmstrip-row {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        scroll-snap-type: x proximity;
+    }
+    .film-card {
+        flex: 0 0 auto;
+        width: 160px;
+        scroll-snap-align: start;
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 10px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .film-card:hover { transform: translateY(-3px); }
+    .film-card.active { border-color: var(--heart); }
+    .film-card .thumb {
+        width: 100%;
+        aspect-ratio: 16/10;
+        border-radius: 8px;
+        background: var(--panel-2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 8px;
+        color: var(--rose);
+    }
+    .film-card .title {
+        font-size: 12px;
+        text-align: center;
+        color: var(--cream);
+    }
+
+    .continue-row { text-align: center; padding: 44px 20px 10px; position: relative; z-index: 1; }
+    .closing-note {
+        max-width: 480px;
+        margin: 0 auto 24px;
+        text-align: center;
+        color: var(--rose);
+        font-size: 14px;
+        line-height: 1.7;
+    }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<nav class="journey-nav" aria-label="Perjalanan kejutan">
+    <a class="node" href="index.html"><span class="dot"></span><span class="label">Bab 1</span></a>
+    <span class="thread"></span>
+    <a class="node" href="bab2-galeri.html"><span class="dot"></span><span class="label">Bab 2</span></a>
+    <span class="thread"></span>
+    <div class="node active"><span class="dot"></span><span class="label">Bab 3</span></div>
+</nav>
+
+<header class="hero">
+    <span class="eyebrow">Bab 3 — Penutup</span>
+    <h1>Bioskop Mini Untukmu 🎬</h1>
+    <p>duduk manis, nyalakan suara, dan tonton sampai habis ya</p>
+</header>
+
+<div class="cinema-wrap">
+    <div class="cinema-zone">
+        <div class="curtain-glow"></div>
+        <video id="main-video" controls playsinline></video>
+    </div>
+    <div class="now-playing">
+        <div id="now-title">Memuat video…</div>
+        <div class="desc" id="now-desc"></div>
+    </div>
+</div>
+
+<section class="filmstrip" id="filmstrip-section">
+    <h2>Pilih Video Lain</h2>
+    <div class="filmstrip-row" id="filmstrip-row"></div>
+</section>
+
+<div class="continue-row">
+    <p class="closing-note">Sekian perjalanan kecil ini. Terima kasih sudah main game-nya, lihat semua flashback-nya,
+        dan nonton videonya sampai sini. Aku sayang kamu. 💗</p>
+    <a class="btn ghost" href="index.html">↺ Ulangi dari Bab 1</a>
+</div>
+
+<footer class="site">dibuat dengan ❤️ — bab 3 dari 3</footer>
+
+<script>
+    /* =========================================================
+       CARA MENAMBAH VIDEO
+       -----------------------------------------------------------
+       1. Simpan file video (horizontal / landscape) di folder
+          yang sama dengan HTML ini.
+       2. Tambahkan satu baris per video di array VIDEOS di bawah.
+       3. Kalau cuma ada 1 video, biarkan array berisi 1 item saja —
+          bagian "Pilih Video Lain" otomatis hilang.
+       ========================================================= */
+    const VIDEOS = [
+        { src: "video.mp4", title: "Untukmu", desc: "video utama", emoji: "🎞️" },
+        // { src: "video2.mp4", title: "Video lain", desc: "keterangan singkat", emoji: "🎬" },
+    ];
+
+    /* ---------- ambient stars ---------- */
+    const starsHost = document.getElementById('stars');
+    for (let i = 0; i < 60; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.top = Math.random() * 100 + 'vh';
+        s.style.animationDelay = (Math.random() * 4) + 's';
+        s.style.animationDuration = (3 + Math.random() * 3) + 's';
+        starsHost.appendChild(s);
+    }
+
+    const video = document.getElementById('main-video');
+    const nowTitle = document.getElementById('now-title');
+    const nowDesc = document.getElementById('now-desc');
+    const filmstripRow = document.getElementById('filmstrip-row');
+    const filmstripSection = document.getElementById('filmstrip-section');
+
+    function playVideo(index) {
+        const v = VIDEOS[index];
+        video.src = v.src;
+        video.load();
+        nowTitle.textContent = v.title;
+        nowDesc.textContent = v.desc || '';
+        [...filmstripRow.children].forEach((el, i) => el.classList.toggle('active', i === index));
+    }
+
+    if (VIDEOS.length <= 1) {
+        filmstripSection.style.display = 'none';
+    } else {
+        VIDEOS.forEach((v, i) => {
+            const card = document.createElement('div');
+            card.className = 'film-card';
+            card.innerHTML = `<div class="thumb">${v.emoji || '🎬'}</div><div class="title">${v.title}</div>`;
+            card.addEventListener('click', () => playVideo(i));
+            filmstripRow.appendChild(card);
+        });
+    }
+
+    if (VIDEOS.length > 0) {
+        playVideo(0);
+    } else {
+        nowTitle.textContent = 'Belum ada video ditambahkan';
+    }
+
+    video.addEventListener('error', () => {
+        nowDesc.textContent = 'video belum ditemukan — pastikan nama file sudah sesuai.';
+    });
+</script>
+</body>
+</html>

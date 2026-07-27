@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bab 2 · Flashback Kecil — Spesial Untukmu</title>
+<link rel="stylesheet" href="style.css">
+<style>
+    header.hero {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        padding: 20px 20px 24px;
+    }
+    header.hero h1 { font-size: clamp(28px, 5vw, 42px); }
+    header.hero p { color: var(--rose); margin-top: 8px; font-size: 15px; }
+
+    .count-tag {
+        display: inline-block;
+        font-family: 'DM Mono', monospace;
+        font-size: 12px;
+        color: var(--gold);
+        background: var(--panel);
+        border: 1px solid rgba(216,168,107,0.3);
+        border-radius: 999px;
+        padding: 6px 16px;
+        margin-top: 16px;
+    }
+
+    /* ---------- vertical reel container ---------- */
+    .reel-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 460px;
+        margin: 0 auto;
+        padding: 10px 16px 30px;
+    }
+    .reel {
+        height: 78vh;
+        max-height: 700px;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        border-radius: 22px;
+        background: #000;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(216,168,107,0.25);
+        scrollbar-width: none;
+    }
+    .reel::-webkit-scrollbar { display: none; }
+
+    .reel-slide {
+        scroll-snap-align: start;
+        height: 100%;
+        width: 100%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+    }
+    .reel-slide video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        background: #000;
+    }
+    .reel-caption {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        padding: 22px 18px 22px;
+        background: linear-gradient(0deg, rgba(0,0,0,0.85), transparent);
+        pointer-events: none;
+        text-align: left;
+    }
+    .reel-caption .ep-tag {
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: block;
+        margin-bottom: 6px;
+    }
+    .reel-caption h3 {
+        font-size: 18px;
+        color: var(--cream);
+        margin-bottom: 4px;
+    }
+    .reel-caption p {
+        font-size: 13px;
+        color: var(--rose);
+    }
+    .reel-slide .tap-hint {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        color: rgba(255,255,255,0.85);
+        background: rgba(0,0,0,0.25);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        pointer-events: none;
+    }
+    .reel-slide.paused .tap-hint { opacity: 1; }
+
+    /* side progress dots */
+    .reel-dots {
+        position: absolute;
+        top: 18px;
+        left: 0; right: 0;
+        display: flex;
+        gap: 5px;
+        padding: 0 14px;
+        z-index: 3;
+    }
+    .reel-dots .seg {
+        flex: 1;
+        height: 3px;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.25);
+        overflow: hidden;
+    }
+    .reel-dots .seg-fill {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: var(--cream);
+        transition: width 0.15s linear;
+    }
+    .reel-dots .seg.done .seg-fill { width: 100%; }
+
+    .reel-hint {
+        text-align: center;
+        font-size: 12px;
+        color: var(--rose);
+        opacity: 0.65;
+        margin-top: 14px;
+    }
+
+    .continue-row { text-align: center; padding: 20px 20px 10px; position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<nav class="journey-nav" aria-label="Perjalanan kejutan">
+    <a class="node" href="Index.html"><span class="dot"></span><span class="label">Bab 1</span></a>
+    <span class="thread"></span>
+    <div class="node active"><span class="dot"></span><span class="label">Bab 2</span></div>
+    <span class="thread"></span>
+    <a class="node" href="bab3-bioskop.html"><span class="dot"></span><span class="label">Bab 3</span></a>
+</nav>
+
+<header class="hero">
+    <span class="eyebrow">Bab 2 — Kenangan</span>
+    <h1>Flashback Kecil 🎞️</h1>
+    <p>geser ke atas buat lanjut, tap videonya buat pause/play</p>
+    <span id="count-tag" class="count-tag">memuat video…</span>
+</header>
+
+<div class="reel-wrap">
+    <div class="reel" id="reel">
+        <div class="reel-dots" id="reel-dots"></div>
+    </div>
+    <p class="reel-hint">scroll di dalam kotak video ya, bukan di halaman ↑</p>
+</div>
+
+<div class="continue-row">
+    <a class="btn" href="bab3-bioskop.html">Lanjut ke Bioskop Mini →</a>
+</div>
+
+<footer class="site">dibuat dengan ❤️ — bab 2 dari 3</footer>
+
+<script>
+    /* =========================================================
+       CARA MENAMBAH VIDEO FLASHBACK
+       -----------------------------------------------------------
+       1. Simpan semua video vertikal (portrait, rasio 9:16) di
+          folder yang sama dengan file HTML ini.
+       2. Tambahkan satu baris untuk tiap video di array VIDEOS
+          di bawah. "src" wajib diisi, "title" dan "caption" boleh
+          diubah bebas.
+       3. Kamu bisa menaruh banyak video di sini — otomatis jadi
+          feed vertikal yang bisa discroll seperti reels.
+       ========================================================= */
+    const VIDEOS = [
+        { src: "flashback1.mp4", title: "Waktu masih kecil", caption: "momen pertama yang aku simpan baik-baik" },
+        { src: "flashback2.mp4", title: "Masa-masa sekolah", caption: "potongan cerita yang bikin aku senyum sendiri" },
+        { src: "flashback3.mp4", title: "Sampai sekarang", caption: "dan masih terus bertambah ceritanya" },
+        // { src: "flashback4.mp4", title: "Tambahkan video lain", caption: "keterangan singkat" },
+    ];
+
+    /* ---------- ambient stars ---------- */
+    const starsHost = document.getElementById('stars');
+    for (let i = 0; i < 60; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.top = Math.random() * 100 + 'vh';
+        s.style.animationDelay = (Math.random() * 4) + 's';
+        s.style.animationDuration = (3 + Math.random() * 3) + 's';
+        starsHost.appendChild(s);
+    }
+
+    const reel = document.getElementById('reel');
+    const dotsHost = document.getElementById('reel-dots');
+    const countTag = document.getElementById('count-tag');
+    countTag.textContent = VIDEOS.length + (VIDEOS.length === 1 ? ' video' : ' video tersimpan');
+
+    const slideEls = [];
+
+    VIDEOS.forEach((item, index) => {
+        const slide = document.createElement('div');
+        slide.className = 'reel-slide';
+
+        const video = document.createElement('video');
+        video.src = item.src;
+        video.playsInline = true;
+        video.loop = true;
+        video.muted = false;
+        video.preload = 'metadata';
+        video.onerror = function () {
+            caption.querySelector('h3').textContent = item.title + ' (video belum ditemukan)';
+        };
+
+        const tapHint = document.createElement('div');
+        tapHint.className = 'tap-hint';
+        tapHint.textContent = '▶';
+
+        const caption = document.createElement('div');
+        caption.className = 'reel-caption';
+        caption.innerHTML = `
+            <span class="ep-tag">Episode ${index + 1} / ${VIDEOS.length}</span>
+            <h3>${item.title}</h3>
+            <p>${item.caption || ''}</p>
+        `;
+
+        slide.appendChild(video);
+        slide.appendChild(tapHint);
+        slide.appendChild(caption);
+        slide.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                slide.classList.remove('paused');
+            } else {
+                video.pause();
+                slide.classList.add('paused');
+            }
+        });
+
+        reel.appendChild(slide);
+        slideEls.push({ slide, video });
+
+        const seg = document.createElement('div');
+        seg.className = 'seg';
+        seg.innerHTML = '<span class="seg-fill"></span>';
+        dotsHost.appendChild(seg);
+    });
+
+    /* ---------- play the video in view, pause the rest ---------- */
+    const segs = [...dotsHost.querySelectorAll('.seg')];
+
+    function updateActive() {
+        const reelRect = reel.getBoundingClientRect();
+        const midpoint = reelRect.top + reelRect.height / 2;
+
+        slideEls.forEach(({ slide, video }, i) => {
+            const rect = slide.getBoundingClientRect();
+            const inView = rect.top <= midpoint && rect.bottom >= midpoint;
+            if (inView) {
+                if (video.paused && !slide.classList.contains('paused')) {
+                    video.play().catch(() => {});
+                }
+                segs[i].classList.add('done');
+            } else {
+                if (!video.paused) video.pause();
+                segs.forEach((s, si) => { if (si !== i) s.classList.remove('done'); });
+            }
+        });
+    }
+
+    reel.addEventListener('scroll', updateActive);
+    window.addEventListener('load', updateActive);
+    if (slideEls.length) {
+        // try to autoplay first video muted-friendly fallback
+        slideEls[0].video.muted = true;
+        slideEls[0].video.play().then(() => {
+            slideEls[0].video.muted = false;
+        }).catch(() => {});
+    }
+</script>
+</body>
+</html>
